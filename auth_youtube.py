@@ -28,8 +28,23 @@ def main() -> None:
             "redirect_uris": ["http://localhost"],
         }
     }
+    print("\nIMPORTANT: On the Google login screen, choose the channel account (brand account)")
+    print("that owns your YouTube channel - not your personal channel.\n")
     flow = InstalledAppFlow.from_client_config(client_config, SCOPES)
     creds = flow.run_local_server(port=0, access_type="offline", prompt="consent")
+
+    # Try to show which YouTube channel this token belongs to.
+    try:
+        from googleapiclient.discovery import build
+
+        yt = build("youtube", "v3", credentials=creds, cache_discovery=False)
+        items = yt.channels().list(part="snippet", mine=True).execute().get("items", [])
+        for item in items:
+            print("YouTube channel for this token:", item["snippet"]["title"])
+        if not items:
+            print("WARNING: this Google account has no YouTube channel.")
+    except Exception as exc:  # optional check only
+        print("(Channel name check skipped:", exc, ")")
 
     print("\n--- Copy these values into GitHub Secrets ---")
     print("YT_CLIENT_ID     =", client_id)

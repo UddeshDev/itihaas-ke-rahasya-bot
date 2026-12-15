@@ -76,21 +76,6 @@ def upload_video(
         except HttpError as exc:
             print(f"[yt-bot] warning: thumbnail upload failed: {exc}", flush=True)
 
-    if subtitle_path and subtitle_path.exists():
-        try:
-            service.captions().insert(
-                part="snippet",
-                body={
-                    "snippet": {
-                        "videoId": video_id,
-                        "language": "hi",
-                        "name": "Hindi",
-                        "isDraft": False,
-                    }
-                },
-                media_body=MediaFileUpload(str(subtitle_path), mimetype="application/octet-stream"),
-            ).execute()
-        except HttpError as exc:
-            print(f"[yt-bot] warning: caption upload failed: {exc}", flush=True)
-
+    # Captions are already burned into the video. Uploading a separate SRT needs the
+    # youtube.force-ssl scope, which this token does not have, so it is skipped.
     return video_id
