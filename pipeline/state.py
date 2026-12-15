@@ -24,6 +24,20 @@ def save_video(entry: dict) -> None:
     )
 
 
+def update_video(video_id: str, **fields) -> None:
+    """Update fields of an already saved video entry."""
+    data = load_history()
+    for item in data["videos"]:
+        if item.get("id") == video_id:
+            item.update(fields)
+            break
+    else:
+        return
+    config.STATE_FILE.write_text(
+        json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+
 def recent_titles(limit: int = 40) -> list[str]:
     videos = load_history()["videos"]
     titles = []

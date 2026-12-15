@@ -6,7 +6,7 @@ import time
 import traceback
 from datetime import datetime, timezone
 
-from . import config, fonts, images, notify, render, script_gen, state, thumbnail, tts, youtube_upload
+from . import config, fonts, images, notify, render, script_gen, shorts, state, thumbnail, tts, youtube_upload
 
 
 def log(message: str) -> None:
@@ -53,6 +53,18 @@ def build_tags(script: dict) -> list[str]:
     return result[:15]
 
 
+def build_short_description(script: dict, main_url: str) -> str:
+    lines: list[str] = []
+    if script.get("description"):
+        lines.append(script["description"].strip())
+        lines.append("")
+    lines.append(f"पूरा वीडियो देखें: {main_url}")
+    lines.append("")
+    channel_tag = "#" + "".join(ch for ch in config.CHANNEL_NAME.title() if ch.isalnum())
+    lines.append(f"#Shorts {channel_tag} #इतिहास #रहस्य")
+    return "\n".join(lines)
+
+
 def run(args: argparse.Namespace) -> int:
     started = time.time()
     dry_run = bool(args.dry_run or config.DRY_RUN)
@@ -92,6 +104,7 @@ def run(args: argparse.Namespace) -> int:
     audio_paths = []
     audio_durations: list[float] = []
     subtitle_blocks: list[tuple[float, float, str]] = []
+    short_scene_blocks: list[list[tuple[float, float, str]]] = []
     offset = 0.0
 
     for index, scene in enumerate(scenes):
@@ -103,10 +116,15 @@ def run(args: argparse.Namespace) -> int:
 
         if cues:
             blocks = tts.group_cues(cues)
+            short_lines = tts.group_cues(cues, max_chars=21, max_sec=2.4)
         else:
             blocks = [(0.0, speech_end, scene["narration"][:58])]
+            short_lines = [(0.0, speech_end, scene["narration"][:21])]
         for start, end, text in blocks:
             subtitle_blocks.append((offset + start, offset + min(end, speech_end), text))
+        short_scene_blocks.append(
+            [(start, min(end, speech_end), text) for start, end, text in short_lines]
+        )
 
         audio_paths.append(m4a)
         audio_durations.append(duration)
@@ -176,7 +194,38 @@ def run(args: argparse.Namespace) -> int:
         encoding="utf-8",
     )
 
-    # ---------- 6. upload ----------
+    # ---------- 6. shorts (vertical clips from a few scenes) ----------
+    short_jobs: list[dict] = []
+    if config.SHORTS_ENABLED:
+        try:
+            shorts_dir = workdir / "shorts"
+            shorts_dir.mkdir(parents=True, exist_ok=True)
+            out_shorts_dir = out_dir / "shorts"
+            out_shorts_dir.mkdir(parents=True, exist_ok=True)
+            for scene_index in shorts.pick_short_scenes(len(scenes), config.SHORTS_COUNT):
+                try:
+                    ass_path = shorts_dir / f"short_{scene_index:02d}.ass"
+                    shorts.write_ass(short_scene_blocks[scene_index], ass_path, font_family)
+                    short_path = shorts_dir / f"short_{scene_index:02d}.mp4"
+                    length = shorts.render_short(
+                        workdir / "images" / f"scene_{scene_index:02d}.jpg",
+                        audio_paths[scene_index],
+                        ass_path,
+                        short_path,
+                        workdir,
+                        audio_durations[scene_index],
+                        font_family,
+                    )
+                    shutil.copy2(short_path, out_shorts_dir / short_path.name)
+                    short_jobs.append({"path": short_path, "scene": scene_index + 1, "length": length})
+                    log(f"short: scene {scene_index + 1} rendered ({length:.1f}s)")
+                except Exception as exc:
+                    log(f"warning: short for scene {scene_index + 1} failed: {exc}")
+        except Exception as exc:
+            log(f"warning: shorts step failed: {exc}")
+    log(f"shorts: {len(short_jobs)} ready")
+
+    # ---------- 7. upload ----------
     if dry_run:
         log(f"DRY_RUN: upload skipped. Files are in {out_dir}")
         notify.notify(f"DRY RUN complete: {script['title']}")
@@ -201,6 +250,32 @@ def run(args: argparse.Namespace) -> int:
         state.drop_queued_topic(queued)
     log(f"uploaded: {url} (total {time.time() - started:.0f}s)")
     notify.notify(f"New video published: {script['title']}\n{url}")
+
+    # ---------- 8. upload shorts ----------
+    shorts_entries: list[dict] = []
+    for job in short_jobs:
+        try:
+            short_title = f"{script['title']} #Shorts"[:100]
+            short_tags = tags[:13] + ["shorts", "youtube shorts"]
+            short_id = youtube_upload.upload_video(
+                job["path"],
+                None,
+                None,
+                short_title,
+                build_short_description(script, url),
+                short_tags,
+            )
+            short_url = f"https://youtu.be/{short_id}"
+            shorts_entries.append({"id": short_id, "url": short_url, "scene": job["scene"]})
+            state.update_video(video_id, shorts=shorts_entries)
+            log(f"short uploaded: {short_url} (scene {job['scene']})")
+        except Exception as exc:
+            log(f"warning: short upload failed (scene {job['scene']}): {exc}")
+    if shorts_entries:
+        notify.notify(
+            "New shorts published:\n" + "\n".join(s["url"] for s in shorts_entries)
+        )
+    log(f"done: {len(shorts_entries)} shorts uploaded (total {time.time() - started:.0f}s)")
     return 0
 
 

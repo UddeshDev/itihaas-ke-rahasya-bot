@@ -43,6 +43,11 @@ VIDEO_WIDTH = int(_str("VIDEO_WIDTH", "1280"))
 VIDEO_HEIGHT = int(_str("VIDEO_HEIGHT", "720"))
 FPS = int(_str("FPS", "25"))
 
+# Shorts (vertical clips cut from each video and uploaded automatically)
+SHORTS_ENABLED = _str("SHORTS_ENABLED", "1") == "1"
+SHORTS_COUNT = int(_str("SHORTS_COUNT", "3"))
+SHORTS_MAX_SEC = float(_str("SHORTS_MAX_SEC", "58"))
+
 # YouTube OAuth
 YT_CLIENT_ID = _str("YT_CLIENT_ID", "")
 YT_CLIENT_SECRET = _str("YT_CLIENT_SECRET", "")
