@@ -19,3 +19,24 @@
    python auth_youtube.py
    ```
    Browser me channel wale Google account se login karo. Script `YT_REFRESH_TOKEN` print karegi.
+
+## 4. GitHub repo
+1. Naya **public** repo banao (public = Actions unlimited free). Private bhi chalega (2,000 minute/month free; ek video ~8-12 minute leta hai).
+2. Ye saare files repo me push karo.
+3. **Settings -> Secrets and variables -> Actions -> Secrets** me add karo:
+   - `GEMINI_API_KEY`
+   - `YT_CLIENT_ID`
+   - `YT_CLIENT_SECRET`
+   - `YT_REFRESH_TOKEN`
+   - Optional: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (alert ke liye)
+4. **Settings -> Actions -> General -> Workflow permissions** me **Read and write permissions** on karo (history commit ke liye).
+
+## 5. Pehla test
+1. Repo me **Actions -> Daily YouTube Video -> Run workflow** kholo.
+2. Pehle `dry_run` on karke chalao. Bot video banayega par upload nahi karega. Neeche artifact (`video-output-...`) se video, thumbnail aur script download karke check karo.
+3. Sab theek lage to dobara `dry_run` off karke chalao. Video channel pe upload ho jayegi.
+4. Uske baad bot roz 7 PM IST pe khud chalega. Kuch nahi karna.
+
+## Apne topics dena ho to
+
+`topics_queue.json` me Hindi topics ki list add karo. Bot pehle queue se topic leta hai. Queue khatam ho jaye to AI khud naya topic chunta hai. Jo topic use ho gaya, bot usse queue se hata deta hai.
