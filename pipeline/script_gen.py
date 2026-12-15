@@ -25,7 +25,7 @@ RULES
 1. Pick a specific, curiosity-raising topic. Prefer less-covered stories over famous ones.
 2. Write {scenes} scenes. Total narration must be about {words} Hindi words (between 850 and 1050).
 3. Each scene: 75-110 words of spoken Hindi. Short, simple sentences. Conversational, like telling a story to a friend. Use "aap" form. No bullet points, no headings, no stage directions, no emojis, no English sentences.
-4. Scene 1 is a strong hook (a question or a shocking detail). Last scene gives a short summary and asks viewers to subscribe.
+4. Scene 1 is a strong hook (a question or a shocking detail). The last scene gives a short summary and asks viewers to subscribe.
 5. Present legends as legends ("maanyata hai", "kaha jaata hai"). Do not invent fake quotes, fake dates or fake evidence. No graphic violence.
 6. Do not give medical, financial, legal or political advice. Stay family friendly.
 7. For each scene give an image_prompt in English (12-22 words): one cinematic, realistic illustration of the scene. No text, no letters, no logos, no watermarks, no real living people, no modern objects.
@@ -127,26 +127,37 @@ def generate_script(queued_topic: str | None = None) -> dict:
     )
 
     client = genai.Client(api_key=config.GEMINI_API_KEY)
+
+    # Try the main model first, then the free fallback models.
+    # A 503 (model overloaded) or 429 on one model should not stop the run.
+    models: list[str] = []
+    for name in [config.GEMINI_MODEL, *config.GEMINI_FALLBACK_MODELS.split(",")]:
+        name = name.strip()
+        if name and name not in models:
+            models.append(name)
+
     last_error: Exception | None = None
-    for attempt in range(3):
-        try:
-            response = client.models.generate_content(
-                model=config.GEMINI_MODEL,
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    temperature=0.95,
-                    response_mime_type="application/json",
-                ),
-            )
-            text = getattr(response, "text", None)
-            if not text:
-                raise ScriptError("Empty response from model.")
-            data = _validate(_extract_json(text))
-            if queued_topic:
-                data["topic"] = queued_topic
-            return data
-        except Exception as exc:  # rate limits, network, bad JSON
-            last_error = exc
-            if attempt < 2:
-                time.sleep(20 * (attempt + 1))
+    for model_name in models:
+        for attempt in range(2):
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        temperature=0.95,
+                        response_mime_type="application/json",
+                    ),
+                )
+                text = getattr(response, "text", None)
+                if not text:
+                    raise ScriptError("Empty response from model.")
+                data = _validate(_extract_json(text))
+                if queued_topic:
+                    data["topic"] = queued_topic
+                return data
+            except Exception as exc:  # rate limits, network, bad JSON
+                last_error = exc
+                if attempt == 0:
+                    time.sleep(5)
+        time.sleep(2)
     raise ScriptError(f"Script generation failed: {last_error}")

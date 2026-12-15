@@ -26,6 +26,10 @@ CHANNEL_NAME = _str("CHANNEL_NAME", "Itihaas Ke Rahasya")
 # Script
 GEMINI_API_KEY = _str("GEMINI_API_KEY", "")
 GEMINI_MODEL = _str("GEMINI_MODEL", "gemini-3.5-flash-lite")
+GEMINI_FALLBACK_MODELS = _str(
+    "GEMINI_FALLBACK_MODELS",
+    "gemini-4-hydrogen,gemini-3.8-flash,gemini-3.1-flash-lite,gemini-2.5-flash-lite",
+)
 SCENE_COUNT = int(_str("SCENE_COUNT", "10"))
 TARGET_WORDS = int(_str("TARGET_WORDS", "950"))
 
