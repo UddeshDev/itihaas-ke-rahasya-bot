@@ -61,7 +61,7 @@ def render_clip(image_path: Path, out_path: Path, frames: int, mode: int, workdi
     vf = (
         "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,"
         f"zoompan=z='{z}':x='{x}':y='{y}':d={frames}:s={width}x{height}:fps={config.FPS},"
-        "format=yuv420p"
+        "eq=contrast=1.06:saturation=1.10,vignette=PI/6,format=yuv420p"
     )
     _run(
         [

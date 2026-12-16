@@ -25,6 +25,8 @@ def build_description(script: dict) -> str:
     if script.get("description"):
         lines.append(script["description"].strip())
         lines.append("")
+    lines.append("आपको इस रहस्य के बारे में क्या लगता है? कमेंट में ज़रूर बताइए।")
+    lines.append("")
     lines.append("इस वीडियो की नैरेशन और तस्वीरें AI की मदद से बनाई गई हैं।")
     lines.append("")
     channel_tag = "#" + "".join(ch for ch in config.CHANNEL_NAME.title() if ch.isalnum())
