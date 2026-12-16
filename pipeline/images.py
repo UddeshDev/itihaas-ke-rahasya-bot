@@ -50,7 +50,10 @@ def cover_image(img: Image.Image, width: int, height: int) -> Image.Image:
 
 
 def polish_prompt(prompt: str) -> str:
-    extra = "cinematic historical illustration, dramatic lighting, highly detailed, no text, no watermark"
+    extra = (
+        "hyper realistic 3D render, cinematic scene, volumetric lighting, depth of field, "
+        "highly detailed textures, Unreal Engine 5 quality, no text, no watermark"
+    )
     return f"{prompt.strip()}, {extra}"
 
 

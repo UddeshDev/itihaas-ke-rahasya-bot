@@ -25,13 +25,18 @@ RULES
 1. Pick a specific, curiosity-raising topic. Prefer less-covered stories over famous ones.
 2. Write {scenes} scenes. Total narration must be about {words} Hindi words (between 850 and 1050).
 3. Each scene: 75-110 words of spoken Hindi. Short, simple sentences. Conversational, like telling a story to a friend. Use "aap" form. No bullet points, no headings, no stage directions, no emojis, no English sentences.
-4. Scene 1 is a strong hook (a question or a shocking detail). The last scene gives a short summary and asks viewers to subscribe.
+4. ENGAGEMENT (very important):
+   - Scene 1 must hook the viewer in the first sentence with a shocking fact or a direct question. End scene 1 with an open loop (for example: "lekin asli rahasya to ab shuru hota hai").
+   - Every scene from 2 to {last_scene} must start with a short connecting line that creates curiosity about what comes next, and end with a mini cliffhanger so the viewer wants to keep watching.
+   - In at least 3 scenes, talk directly to the viewer with a short question (for example: "aap sochte honge ki...", "kya aap jaante hain ki...", "aap khud socho...").
+   - In one middle scene, add a twist line (for example: "lekin asli sach isse bhi alag tha").
+   - The last scene gives a short summary, asks viewers one clear question and tells them to answer in the comments, then asks them to subscribe.
 5. Present legends as legends ("maanyata hai", "kaha jaata hai"). Do not invent fake quotes, fake dates or fake evidence. No graphic violence.
 6. Do not give medical, financial, legal or political advice. Stay family friendly.
-7. For each scene give an image_prompt in English (12-22 words): one cinematic, realistic illustration of the scene. No text, no letters, no logos, no watermarks, no real living people, no modern objects.
+7. For each scene give an image_prompt in English (12-24 words): one cinematic 3D-rendered, photorealistic scene with volumetric lighting and depth, like a high-budget 3D movie frame. No text, no letters, no logos, no watermarks, no real living people, no modern objects.
 8. title: Hindi, maximum 65 characters, curiosity + clear topic, no clickbait lies.
 9. thumbnail_text: 2-4 Hindi words, maximum 22 characters, punchy.
-10. description: 2-3 Hindi lines about the video.
+10. description: 2-3 Hindi lines about the video. End with one Hindi question that invites viewers to comment.
 11. tags: 10-12 tags, mix of Hindi and English, lowercase.
 12. topic: short English slug with 3-6 words (for internal use only).
 
@@ -79,7 +84,7 @@ def _validate(data: dict) -> dict:
         if len(narration) < 40:
             continue
         if not prompt:
-            prompt = "Cinematic historical illustration, dramatic warm light, wide shot"
+            prompt = "Cinematic 3D rendered historical scene, photorealistic, dramatic warm light, wide shot"
         clean_scenes.append({"narration": narration, "image_prompt": prompt})
     if len(clean_scenes) < 5:
         raise ScriptError("Script has too few usable scenes.")
@@ -123,6 +128,7 @@ def generate_script(queued_topic: str | None = None) -> dict:
         recent=recent_block,
         queued_block=queued_block,
         scenes=config.SCENE_COUNT,
+        last_scene=config.SCENE_COUNT - 1,
         words=config.TARGET_WORDS,
     )
 
