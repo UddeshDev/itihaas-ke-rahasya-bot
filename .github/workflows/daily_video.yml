@@ -4,6 +4,8 @@ on:
   schedule:
     # 10:30 UTC = 4:00 PM IST, every day
     - cron: "30 10 * * *"
+    # 10:45 UTC = 4:15 PM IST, backup slot (skips if today's video is already uploaded)
+    - cron: "45 10 * * *"
   workflow_dispatch:
     inputs:
       topic:
@@ -15,6 +17,11 @@ on:
         required: false
         type: boolean
         default: false
+      trigger:
+        description: "Internal: set to 'backup' by the external cron trigger"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: write
@@ -46,7 +53,40 @@ jobs:
       - name: Install Python packages
         run: pip install -r requirements.txt
 
+      - name: Check if today's video is already uploaded
+        id: already
+        if: github.event_name == 'schedule' || inputs.trigger == 'backup'
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from datetime import datetime, timedelta, timezone
+          from pathlib import Path
+
+          ist = timezone(timedelta(hours=5, minutes=30))
+          today = datetime.now(ist).date()
+          done = False
+          try:
+              data = json.loads(Path("state/history.json").read_text(encoding="utf-8"))
+              for video in data.get("videos", []):
+                  raw = video.get("published_at", "")
+                  if not raw:
+                      continue
+                  published = datetime.strptime(raw, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+                  if published.astimezone(ist).date() == today:
+                      done = True
+                      print(f"[skip-check] today's upload already exists: {video.get('url') or video.get('id')}")
+                      break
+          except Exception as exc:
+              print(f"[skip-check] history read failed: {exc}")
+          if not done:
+              print("[skip-check] no upload found for today")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"skip={'true' if done else 'false'}\n")
+          PY
+
       - name: Make video (and upload)
+        if: steps.already.outputs.skip != 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
