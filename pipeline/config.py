@@ -35,7 +35,11 @@ TARGET_WORDS = int(_str("TARGET_WORDS", "950"))
 
 # Voice
 TTS_VOICE = _str("TTS_VOICE", "hi-IN-MadhurNeural")
-TTS_RATE = _str("TTS_RATE", "+0%")
+TTS_RATE = _str("TTS_RATE", "-3%")
+TTS_PITCH = _str("TTS_PITCH", "-2Hz")
+# Small silences between sentences make the voice sound more natural.
+TTS_SENTENCE_GAP = float(_str("TTS_SENTENCE_GAP", "0.15"))
+TTS_QUESTION_GAP = float(_str("TTS_QUESTION_GAP", "0.35"))
 SCENE_PAD_SEC = float(_str("SCENE_PAD_SEC", "0.35"))
 
 # Video
