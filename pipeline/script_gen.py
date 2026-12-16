@@ -132,7 +132,11 @@ def generate_script(queued_topic: str | None = None) -> dict:
         words=config.TARGET_WORDS,
     )
 
-    client = genai.Client(api_key=config.GEMINI_API_KEY)
+    # Stop a stuck request after 90 seconds, so one slow model cannot eat the whole job time.
+    client = genai.Client(
+        api_key=config.GEMINI_API_KEY,
+        http_options=types.HttpOptions(timeout=90_000),
+    )
 
     # Try the main model first, then the free fallback models.
     # A 503 (model overloaded) or 429 on one model should not stop the run.
@@ -146,6 +150,7 @@ def generate_script(queued_topic: str | None = None) -> dict:
     for model_name in models:
         for attempt in range(2):
             try:
+                print(f"[yt-bot] script: model {model_name} (try {attempt + 1})", flush=True)
                 response = client.models.generate_content(
                     model=model_name,
                     contents=prompt,
@@ -163,6 +168,10 @@ def generate_script(queued_topic: str | None = None) -> dict:
                 return data
             except Exception as exc:  # rate limits, network, bad JSON
                 last_error = exc
+                print(
+                    f"[yt-bot] script: {model_name} failed: {type(exc).__name__}: {str(exc)[:200]}",
+                    flush=True,
+                )
                 if attempt == 0:
                     time.sleep(5)
         time.sleep(2)
