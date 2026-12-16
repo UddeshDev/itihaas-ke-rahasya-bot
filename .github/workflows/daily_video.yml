@@ -60,11 +60,14 @@ jobs:
           python - <<'PY'
           import json
           import os
-          from datetime import datetime, timedelta, timezone
+          from datetime import datetime, time, timedelta, timezone
           from pathlib import Path
 
           ist = timezone(timedelta(hours=5, minutes=30))
           today = datetime.now(ist).date()
+          # Count an upload as today's video only if it happened after 9:00 AM IST.
+          # Late-night uploads from the previous UTC day must not block today's slot.
+          slot_start = datetime.combine(today, time(9, 0), tzinfo=ist).astimezone(timezone.utc)
           done = False
           try:
               data = json.loads(Path("state/history.json").read_text(encoding="utf-8"))
@@ -73,7 +76,7 @@ jobs:
                   if not raw:
                       continue
                   published = datetime.strptime(raw, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-                  if published.astimezone(ist).date() == today:
+                  if published >= slot_start:
                       done = True
                       print(f"[skip-check] today's upload already exists: {video.get('url') or video.get('id')}")
                       break
