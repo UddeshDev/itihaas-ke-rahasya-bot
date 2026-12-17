@@ -69,6 +69,32 @@
           "scene": 9
         }
       ]
+    },
+    {
+      "id": "w3PIl442jF0",
+      "title": "विजयनगर का खोया खजाना: एक रात में सब कुछ कैसे गायब हुआ?",
+      "topic": "Vijayanagar ke khazane: ek din me sab kuch kaise gayab hua",
+      "url": "https://youtu.be/w3PIl442jF0",
+      "published_at": "2026-12-17T11:27:46Z",
+      "scenes": 10,
+      "duration_sec": 442.9,
+      "shorts": [
+        {
+          "id": "t8igDCJlj3w",
+          "url": "https://youtu.be/t8igDCJlj3w",
+          "scene": 1
+        },
+        {
+          "id": "cOwObmCE8Ro",
+          "url": "https://youtu.be/cOwObmCE8Ro",
+          "scene": 5
+        },
+        {
+          "id": "mLEmXdapTYA",
+          "url": "https://youtu.be/mLEmXdapTYA",
+          "scene": 9
+        }
+      ]
     }
   ]
 }
