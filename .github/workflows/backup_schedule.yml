@@ -1,0 +1,29 @@
+name: Backup Schedule Trigger
+
+# GitHub's own cron can be delayed or dropped, and sometimes a schedule
+# never registers for a workflow at all. This separate workflow has its
+# own cron lines; it only starts the main workflow with trigger=backup.
+# The main workflow's skip-check prevents a second upload on the same day.
+
+on:
+  schedule:
+    # Odd minutes (not :00 / :30) to avoid the busy top-of-hour load.
+    - cron: "13 11 * * *"   # 4:43 PM IST
+    - cron: "43 11 * * *"   # 5:13 PM IST
+    - cron: "13 12 * * *"   # 5:43 PM IST
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Start daily video workflow with backup flag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run daily_video.yml --ref main -f trigger=backup

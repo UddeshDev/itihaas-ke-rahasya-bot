@@ -2,10 +2,13 @@ name: Daily YouTube Video
 
 on:
   schedule:
-    # 10:30 UTC = 4:00 PM IST, every day
+    # 10:30 UTC = 4:00 PM IST, main slot, every day
     - cron: "30 10 * * *"
-    # 10:45 UTC = 4:15 PM IST, backup slot (skips if today's video is already uploaded)
-    - cron: "45 10 * * *"
+    # Backup slots (skip if today's video is already uploaded).
+    # Odd minutes avoid the busy top-of-hour load on GitHub runners.
+    - cron: "3 11 * * *"    # 4:33 PM IST
+    - cron: "33 11 * * *"   # 5:03 PM IST
+    - cron: "3 12 * * *"    # 5:33 PM IST
   workflow_dispatch:
     inputs:
       topic:
@@ -18,7 +21,7 @@ on:
         type: boolean
         default: false
       trigger:
-        description: "Internal: set to 'backup' by the external cron trigger"
+        description: "Internal: set to 'backup' by the backup schedule trigger"
         required: false
         default: ""
         type: string
