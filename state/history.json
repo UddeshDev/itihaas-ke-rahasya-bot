@@ -137,6 +137,32 @@
           "scene": 1
         }
       ]
+    },
+    {
+      "id": "HlEP7gv8BYM",
+      "title": "कैलाश पर्वत का रहस्य: वहाँ कोई क्यों नहीं जा पाता?",
+      "topic": "Kailash ke piche ka rahasya: wahan log kyun nahi ja pate",
+      "url": "https://youtu.be/HlEP7gv8BYM",
+      "published_at": "2026-12-20T16:01:01Z",
+      "scenes": 10,
+      "duration_sec": 372.5,
+      "shorts": [
+        {
+          "id": "3KdQ-sg_SOM",
+          "url": "https://youtu.be/3KdQ-sg_SOM",
+          "scene": 1
+        },
+        {
+          "id": "zs9XRQqGfAA",
+          "url": "https://youtu.be/zs9XRQqGfAA",
+          "scene": 5
+        },
+        {
+          "id": "dSrPC0JWFP0",
+          "url": "https://youtu.be/dSrPC0JWFP0",
+          "scene": 9
+        }
+      ]
     }
   ]
 }
