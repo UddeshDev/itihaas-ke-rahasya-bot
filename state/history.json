@@ -241,6 +241,32 @@
           "scene": 9
         }
       ]
+    },
+    {
+      "id": "crd2P1V6PKs",
+      "title": "पेत्रा का खोया शहर: रेगिस्तान में पत्थरों को काटकर किसने बसाया था?",
+      "topic": "petra lost city mystery",
+      "url": "https://youtu.be/crd2P1V6PKs",
+      "published_at": "2026-12-23T19:03:25Z",
+      "scenes": 10,
+      "duration_sec": 451.2,
+      "shorts": [
+        {
+          "id": "Dmn8BhJjgN0",
+          "url": "https://youtu.be/Dmn8BhJjgN0",
+          "scene": 1
+        },
+        {
+          "id": "FLPNeiHgUG0",
+          "url": "https://youtu.be/FLPNeiHgUG0",
+          "scene": 5
+        },
+        {
+          "id": "WSyQBkp_DGU",
+          "url": "https://youtu.be/WSyQBkp_DGU",
+          "scene": 9
+        }
+      ]
     }
   ]
 }
