@@ -309,6 +309,32 @@
           "scene": 1
         }
       ]
+    },
+    {
+      "id": "jXl2CbPimiU",
+      "title": "अमेरिका का खोया प्राचीन शहर: जहाँ अचानक गायब हो गए हजारों लोग",
+      "topic": "cahokia mounds lost ancient city",
+      "url": "https://youtu.be/jXl2CbPimiU",
+      "published_at": "2026-12-25T17:49:46Z",
+      "scenes": 10,
+      "duration_sec": 419.1,
+      "shorts": [
+        {
+          "id": "RwoGqrse738",
+          "url": "https://youtu.be/RwoGqrse738",
+          "scene": 1
+        },
+        {
+          "id": "C_jxMUyT-RE",
+          "url": "https://youtu.be/C_jxMUyT-RE",
+          "scene": 5
+        },
+        {
+          "id": "LURWDXYwi7g",
+          "url": "https://youtu.be/LURWDXYwi7g",
+          "scene": 9
+        }
+      ]
     }
   ]
 }
