@@ -419,6 +419,32 @@
           "scene": 9
         }
       ]
+    },
+    {
+      "id": "_zOQEHog7Hg",
+      "title": "हेलिके का रहस्य: एक रात में समुद्र में समा गया शहर",
+      "topic": "the lost city of helike",
+      "url": "https://youtu.be/_zOQEHog7Hg",
+      "published_at": "2026-12-28T21:14:08Z",
+      "scenes": 10,
+      "duration_sec": 395.3,
+      "shorts": [
+        {
+          "id": "sQcsI_NerjU",
+          "url": "https://youtu.be/sQcsI_NerjU",
+          "scene": 1
+        },
+        {
+          "id": "KJOuYLMkVL0",
+          "url": "https://youtu.be/KJOuYLMkVL0",
+          "scene": 5
+        },
+        {
+          "id": "7_0rvpsAd3s",
+          "url": "https://youtu.be/7_0rvpsAd3s",
+          "scene": 9
+        }
+      ]
     }
   ]
 }
